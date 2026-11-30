@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useState } from 'react';
 import {
-  ArrowUpRight, Building2, Clock, Coffee, Globe, Mail, MapPin, MessageCircle, Navigation, Phone,
+  ArrowUpRight, Clock, Globe, Mail, MapPin, MessageCircle, Navigation, Phone,
 } from 'lucide-react';
 import clsx from 'clsx';
 import SpaceCover from './SpaceCover';
@@ -15,7 +15,7 @@ import styles from './SpaceCard.module.css';
 export function SpacePicture({ space: s, index = 0 }: { space: Space; index?: number }) {
   const [failedSrc, setFailedSrc] = useState<string | null>(null);
   const src = s.photos[index] ?? s.photos[0];
-  if (!src || failedSrc === src) return <SpaceCover id={s.id} town={s.town} type={s.type} />;
+  if (!src || failedSrc === src) return <SpaceCover id={s.id} name={s.name} town={s.town} />;
   return (
     <>
       {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -71,15 +71,10 @@ export function SpaceActions({ space: s, large = false }: { space: Space; large?
 
 /** A card in the Spaces grid. The whole card opens the space's own page. */
 export default function SpaceCard({ space: s }: { space: Space }) {
-  const Icon = s.type === 'cafe' ? Coffee : Building2;
-
   return (
     <article className={styles.card}>
       <div className={styles.cover}>
         <SpacePicture space={s} />
-        <span className={styles.coverIcon} aria-hidden="true">
-          <Icon size={18} />
-        </span>
       </div>
 
       <div className={styles.body}>

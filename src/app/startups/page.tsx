@@ -11,7 +11,7 @@ export default function StartupsPage() {
   return (
     <StartupDirectory
       title="Startups"
-      description="Every Zimbabwean and African product on the platform. Search, filter, or sort by what matters to you, and open one to see what its founders have been shipping."
+      description="Zimbabwean and African products, and what their founders are shipping."
       sortSelectId="startups-sort"
     />
   );

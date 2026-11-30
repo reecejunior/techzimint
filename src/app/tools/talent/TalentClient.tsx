@@ -3,14 +3,15 @@
 import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useMemo, useRef, useState } from 'react';
-import { ChevronLeft, ChevronRight, Mail, MapPin, MessageCircle, Phone, Plus, Search, Trash2 } from 'lucide-react';
+import { Mail, MapPin, MessageCircle, Phone, Plus, Search, Trash2 } from 'lucide-react';
 import clsx from 'clsx';
 import PageHeader from '@/components/PageHeader';
 import { EmptyState, ErrorState } from '@/components/ui/DataState';
+import Pager from '@/components/ui/Pager';
 import { useMember } from '@/lib/hooks';
 import { timeAgo } from '@/lib/ranking';
 import { phoneDigits, whatsappLink } from '@/lib/spaces';
-import { SKILL_FILTERS, initials, pageList, skillTags, toneFor, townsOf } from '@/lib/talent';
+import { SKILL_FILTERS, initials, skillTags, toneFor, townsOf } from '@/lib/talent';
 import { DEVELOPERS } from '@/lib/talentData';
 import { deleteFinderPost, useFinderPosts } from '@/lib/tools';
 import { FINDER_NEEDS, type Developer, type FinderNeed, type FinderPost } from '@/lib/types';
@@ -200,7 +201,7 @@ function Developers() {
         </ul>
       )}
 
-      {pages > 1 && <Pager current={current} total={pages} onChange={goTo} />}
+      <Pager current={current} total={pages} onChange={goTo} />
 
       <p className={styles.fine}>
         From the{' '}
@@ -211,50 +212,6 @@ function Developers() {
         before you hire.
       </p>
     </>
-  );
-}
-
-function Pager({ current, total, onChange }: { current: number; total: number; onChange: (n: number) => void }) {
-  return (
-    <nav className={styles.pager} aria-label="Pages">
-      <button
-        type="button"
-        className={styles.pageStep}
-        onClick={() => onChange(current - 1)}
-        disabled={current === 1}
-        aria-label="Previous page"
-      >
-        <ChevronLeft size={16} aria-hidden="true" />
-      </button>
-      <ol className={styles.pageNums}>
-        {pageList(current, total).map((n, i) =>
-          n === null ? (
-            <li key={`gap-${i}`} className={styles.pageGap} aria-hidden="true">…</li>
-          ) : (
-            <li key={n}>
-              <button
-                type="button"
-                className={clsx(styles.pageNum, n === current && styles.pageOn)}
-                onClick={() => onChange(n)}
-                aria-label={`Page ${n}`}
-                aria-current={n === current ? 'page' : undefined}
-              >
-                {n}
-              </button>
-            </li>
-          ),
-        )}
-      </ol>
-      <button
-        type="button"
-        className={styles.pageStep}
-        onClick={() => onChange(current + 1)}
-        disabled={current === total}
-        aria-label="Next page"
-      >
-        <ChevronRight size={16} aria-hidden="true" />
-      </button>
-    </nav>
   );
 }
 

@@ -82,7 +82,7 @@ export default function HomeClient() {
             <div className={styles.leadText}>
               {lead.topic && <p className={styles.kicker}>{lead.topic}</p>}
               <h3 className={styles.leadTitle}>{lead.title}</h3>
-              <p className={styles.meta}>{[lead.source, lead.duration].filter(Boolean).join(' · ')}</p>
+              {lead.duration && <p className={styles.meta}>{lead.duration}</p>}
               {lead.summary && <p className={styles.leadSummary}>{lead.summary}</p>}
             </div>
           </article>
@@ -175,7 +175,7 @@ function VideoFrame({ video, large = false }: { video: HomeItem; large?: boolean
         // eslint-disable-next-line @next/next/no-img-element
         <img src={thumb} alt="" loading="lazy" onError={() => setThumbFailed(true)} />
       ) : (
-        <span className={styles.placeholder}>{video.source || 'Video'}</span>
+        <span className={styles.placeholder} />
       )}
       <span className={styles.playBtn} aria-hidden="true">
         <Play size={large ? 24 : 18} fill="currentColor" />
@@ -218,7 +218,7 @@ function VideoCard({ video: v }: { video: HomeItem }) {
       <VideoFrame video={v} />
       {v.topic && <p className={styles.kicker}>{v.topic}</p>}
       <h3 className={styles.videoTitle}>{v.title}</h3>
-      <p className={styles.meta}>{[v.source, v.duration].filter(Boolean).join(' · ')}</p>
+      {v.duration && <p className={styles.meta}>{v.duration}</p>}
       {v.summary && (
         <details className={styles.summary}>
           <summary>Read the summary</summary>

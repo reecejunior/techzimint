@@ -32,6 +32,8 @@ export default function Nav() {
 
   const isActive = (href: string) =>
     href === '/' ? pathname === '/' : pathname.startsWith(href);
+  // "Submit a startup" belongs with the directory, so it only shows there.
+  const showSubmit = pathname.startsWith('/startups');
 
   return (
     <header className={styles.root}>
@@ -55,9 +57,11 @@ export default function Nav() {
           ))}
         </nav>
 
-        <Link href="/submit" className={styles.cta} id="nav-submit-btn">
-          Submit a startup
-        </Link>
+        {showSubmit && (
+          <Link href="/submit" className={styles.cta} id="nav-submit-btn">
+            Submit a startup
+          </Link>
+        )}
 
         <button
           type="button"
@@ -91,9 +95,11 @@ export default function Nav() {
               {l.label}
             </Link>
           ))}
-          <Link href="/submit" className={styles.mobileCta} onClick={() => setOpen(false)}>
-            Submit a startup
-          </Link>
+          {showSubmit && (
+            <Link href="/submit" className={styles.mobileCta} onClick={() => setOpen(false)}>
+              Submit a startup
+            </Link>
+          )}
         </nav>
       </div>
     </header>
