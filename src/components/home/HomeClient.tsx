@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { Play } from 'lucide-react';
 import clsx from 'clsx';
 import { useHomeItems } from '@/lib/homeData';
@@ -78,13 +78,7 @@ export default function HomeClient() {
 
         {lead && (
           <article className={styles.leadRow}>
-            <VideoFrame video={lead} large />
-            <div className={styles.leadText}>
-              {lead.topic && <p className={styles.kicker}>{lead.topic}</p>}
-              <h3 className={styles.leadTitle}>{lead.title}</h3>
-              {lead.duration && <p className={styles.meta}>{lead.duration}</p>}
-              {lead.summary && <p className={styles.leadSummary}>{lead.summary}</p>}
-            </div>
+            <LeadVideo video={lead} />
           </article>
         )}
 
@@ -144,30 +138,69 @@ function MaybeLink({ href, className, children }: { href: string; className: str
   );
 }
 
+type FullscreenElement = HTMLElement & { webkitRequestFullscreen?: () => void };
+
+/**
+ * One video's player state. Playing swaps the thumbnail for YouTube's player
+ * and asks the browser for full screen, from the same click, since browsers
+ * only allow full screen in direct response to a tap or click. Phones that
+ * can't make a page element full screen (iPhone) play it in place instead.
+ */
+function useVideoPlayer(video: HomeItem) {
+  const parsed = video.url ? parseVideoUrl(video.url) : null;
+  const [playing, setPlaying] = useState(false);
+  const boxRef = useRef<HTMLDivElement>(null);
+
+  function play() {
+    if (!parsed) return;
+    setPlaying(true);
+    const el = boxRef.current as FullscreenElement | null;
+    if (!el) return;
+    try {
+      if (el.requestFullscreen) el.requestFullscreen().catch(() => {});
+      else el.webkitRequestFullscreen?.();
+    } catch {
+      // Full screen refused: the video still plays in place.
+    }
+  }
+
+  return { parsed, playing, play, boxRef };
+}
+
+type Player = ReturnType<typeof useVideoPlayer>;
+
+/** The video's title as a link: plays the video (full screen) when it can, opens the link otherwise. */
+function VideoTitle({ video, player, className }: { video: HomeItem; player: Player; className: string }) {
+  if (!video.url) return <h3 className={className}>{video.title}</h3>;
+  return (
+    <h3 className={className}>
+      <a
+        href={video.url}
+        className={styles.titleLink}
+        target="_blank"
+        rel="noopener noreferrer"
+        onClick={e => {
+          if (!player.parsed) return;
+          e.preventDefault();
+          player.play();
+        }}
+      >
+        {video.title}
+      </a>
+    </h3>
+  );
+}
+
 /**
  * A video thumbnail that becomes the player when clicked, so nothing streams
  * until someone asks for it. YouTube links use YouTube's thumbnail; other
  * links open in a new tab.
  */
-function VideoFrame({ video, large = false }: { video: HomeItem; large?: boolean }) {
-  const [playing, setPlaying] = useState(false);
+function VideoFrame({ video, player, large = false }: { video: HomeItem; player: Player; large?: boolean }) {
   const [thumbFailed, setThumbFailed] = useState(false);
-  const parsed = video.url ? parseVideoUrl(video.url) : null;
+  const { parsed, playing, play, boxRef } = player;
   const thumb =
     parsed?.provider === 'youtube' && !thumbFailed ? `https://i.ytimg.com/vi/${parsed.embedId}/hqdefault.jpg` : null;
-
-  if (playing && parsed) {
-    return (
-      <div className={clsx(styles.frame, large && styles.frameLarge)}>
-        <iframe
-          src={withAutoplay(embedSrc(parsed.provider, parsed.embedId))}
-          title={video.title}
-          allow="autoplay; encrypted-media; picture-in-picture"
-          allowFullScreen
-        />
-      </div>
-    );
-  }
 
   const face = (
     <>
@@ -184,40 +217,58 @@ function VideoFrame({ video, large = false }: { video: HomeItem; large?: boolean
     </>
   );
 
-  if (parsed) {
-    return (
-      <button
-        type="button"
-        className={clsx(styles.frame, large && styles.frameLarge)}
-        onClick={() => setPlaying(true)}
-        aria-label={`Play: ${video.title}`}
-      >
-        {face}
-      </button>
-    );
-  }
-  if (video.url) {
-    return (
-      <a
-        className={clsx(styles.frame, large && styles.frameLarge)}
-        href={video.url}
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label={`Watch: ${video.title}`}
-      >
-        {face}
-      </a>
-    );
-  }
-  return <div className={clsx(styles.frame, large && styles.frameLarge)}>{face}</div>;
+  return (
+    <div ref={boxRef} className={clsx(styles.frame, large && styles.frameLarge)}>
+      {playing && parsed ? (
+        <iframe
+          src={withAutoplay(embedSrc(parsed.provider, parsed.embedId))}
+          title={video.title}
+          allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+          allowFullScreen
+        />
+      ) : parsed ? (
+        <button type="button" className={styles.frameBtn} onClick={play} aria-label={`Play: ${video.title}`}>
+          {face}
+        </button>
+      ) : video.url ? (
+        <a
+          className={styles.frameBtn}
+          href={video.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={`Watch: ${video.title}`}
+        >
+          {face}
+        </a>
+      ) : (
+        face
+      )}
+    </div>
+  );
+}
+
+function LeadVideo({ video: v }: { video: HomeItem }) {
+  const player = useVideoPlayer(v);
+  return (
+    <>
+      <VideoFrame video={v} player={player} large />
+      <div className={styles.leadText}>
+        {v.topic && <p className={styles.kicker}>{v.topic}</p>}
+        <VideoTitle video={v} player={player} className={styles.leadTitle} />
+        {v.duration && <p className={styles.meta}>{v.duration}</p>}
+        {v.summary && <p className={styles.leadSummary}>{v.summary}</p>}
+      </div>
+    </>
+  );
 }
 
 function VideoCard({ video: v }: { video: HomeItem }) {
+  const player = useVideoPlayer(v);
   return (
     <article className={styles.video}>
-      <VideoFrame video={v} />
+      <VideoFrame video={v} player={player} />
       {v.topic && <p className={styles.kicker}>{v.topic}</p>}
-      <h3 className={styles.videoTitle}>{v.title}</h3>
+      <VideoTitle video={v} player={player} className={styles.videoTitle} />
       {v.duration && <p className={styles.meta}>{v.duration}</p>}
       {v.summary && (
         <details className={styles.summary}>
