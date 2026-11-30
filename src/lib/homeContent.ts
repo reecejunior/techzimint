@@ -178,6 +178,7 @@ export function starterItems(): HomeItem[] {
   return [
     /* Videos: founder conversations and startup visits */
     item('v10', 'video', 'Dr Mureyi on building MIS, regulations and battles with the court', { url: 'https://www.youtube.com/watch?v=G6q0N7pPIpM', source: 'Techzim', topic: 'Founder interview' }),
+    item('v11', 'video', 'African Startups Need To IPO', { url: 'https://www.youtube.com/watch?v=CYaWMFFjLaw', source: 'Techzim', topic: 'Funding' }),
     item('v9', 'video', 'Brian Chiware, founder of BuyMeSadza', { url: 'https://www.youtube.com/shorts/mvF42wSGiXg', source: 'Techzim', topic: 'Founder interview' }),
     item('v8', 'video', 'Inside Eight2Five Hub: What Do Startups Really Get Here?', { url: 'https://www.youtube.com/watch?v=U0NIfspCzEI', source: 'Techzim', topic: 'Startup hub' }),
     item('v7', 'video', 'Online Doctors Africa launches: Healthcare on credit and a digital doctor directory in Zim', { url: 'https://www.youtube.com/shorts/t1lCkJPMoSg', source: 'Techzim', topic: 'Startup launch' }),
