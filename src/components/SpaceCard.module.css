@@ -49,27 +49,13 @@
   line-height: 1.6;
 }
 
-.coverIcon {
-  position: absolute;
-  left: var(--s-4);
-  bottom: calc(var(--s-5) * -1);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 42px;
-  height: 42px;
-  border-radius: 12px;
-  background: var(--bg);
-  color: var(--ink-900);
-  box-shadow: 0 4px 12px rgba(29, 26, 23, 0.14);
-}
 
 .body {
   display: flex;
   flex: 1;
   flex-direction: column;
   gap: var(--s-2);
-  padding: calc(var(--s-6) + 6px) var(--s-5) var(--s-5);
+  padding: var(--s-5);
 }
 
 .kind {

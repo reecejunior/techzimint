@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useState } from 'react';
 import clsx from 'clsx';
 import {
-  ArrowLeft, Building2, Check, Clock, Coffee, Globe, Mail, MapPin, MessageCircle,
+  ArrowLeft, Check, Clock, Globe, Mail, MapPin, MessageCircle,
   Phone, Tag,
 } from 'lucide-react';
 import SpaceCard, { SpaceActions, SpacePicture } from '@/components/SpaceCard';
@@ -52,7 +52,6 @@ function BackLink() {
 }
 
 function SpaceDetail({ space: s }: { space: Space }) {
-  const Icon = s.type === 'cafe' ? Coffee : Building2;
   const [photo, setPhoto] = useState(0);
   const nearby = SEED_SPACES.filter(o => o.town === s.town && o.id !== s.id)
     .sort((a, b) => Number(b.photos.length > 0) - Number(a.photos.length > 0))
@@ -86,9 +85,6 @@ function SpaceDetail({ space: s }: { space: Space }) {
         )}
 
         <header className={styles.head}>
-          <span className={styles.icon} aria-hidden="true">
-            <Icon size={22} />
-          </span>
           <div>
             <p className={styles.kind}>
               {SPACE_TYPE_LABEL[s.type]} · {s.area ? `${s.area}, ${s.town}` : s.town}

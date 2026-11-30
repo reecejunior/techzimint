@@ -1,15 +1,16 @@
 'use client';
 
 import Link from 'next/link';
-import { useId, useMemo, useState } from 'react';
+import { useId, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
-import { Heart, MessageCircle, Search, Star } from 'lucide-react';
+import { Heart, MapPin, MessageCircle, Search, Star } from 'lucide-react';
+import clsx from 'clsx';
 import { useStartups } from '@/lib/hooks';
 import { categories, regions, type Startup } from '@/lib/types';
 import PageHeader from '@/components/PageHeader';
-import Badge from '@/components/ui/Badge';
 import Logo from '@/components/ui/Logo';
 import { EmptyState, ErrorState } from '@/components/ui/DataState';
+import Pager from '@/components/ui/Pager';
 import styles from './StartupDirectory.module.css';
 
 const SORTS = [
@@ -20,6 +21,8 @@ const SORTS = [
   { key: 'rating', label: 'Top rated' },
 ] as const;
 type SortKey = (typeof SORTS)[number]['key'];
+
+const PER_PAGE = 12;
 
 /** A startup with no reviews has no rating to speak of, so it sorts behind
     anything that does rather than tying with a genuine 0-star average. */
@@ -62,7 +65,9 @@ export default function StartupDirectory({
   const [category, setCategory] = useState('all');
   const [region, setRegion] = useState('all');
   const [sort, setSort] = useState<SortKey>('name');
+  const [page, setPage] = useState(1);
   const regionSelectId = useId();
+  const topRef = useRef<HTMLParagraphElement>(null);
 
   const visible = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -79,44 +84,75 @@ export default function StartupDirectory({
     return sortStartups(filtered, sort);
   }, [startups, category, region, query, sort]);
 
+  /** A few real logos for the header, so the page opens on the startups themselves. */
+  const faces = useMemo(
+    () => [...startups].filter(s => s.logoUrl).sort((a, b) => b.likeCount - a.likeCount).slice(0, 5),
+    [startups],
+  );
+
+  const pages = Math.max(1, Math.ceil(visible.length / PER_PAGE));
+  const current = Math.min(page, pages);
+  const from = (current - 1) * PER_PAGE;
+  const onPage = visible.slice(from, from + PER_PAGE);
+
+  /** Any change to what's shown starts again from page 1. */
+  function refilter(fn: () => void) {
+    fn();
+    setPage(1);
+  }
+
+  function goTo(n: number) {
+    setPage(n);
+    topRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
   return (
     <div className={styles.page}>
       <PageHeader
         eyebrow="Directory"
         title={title}
         aside={
-          !loading && (
-            <span className={styles.count}>
-              <strong className="tnum">{startups.length}</strong> listed
-            </span>
+          !loading &&
+          startups.length > 0 && (
+            <div className={styles.crowd}>
+              {faces.length > 0 && (
+                <span className={styles.faces} aria-hidden="true">
+                  {faces.map(s => (
+                    <Logo key={s.id} name={s.name} url={s.logoUrl} initials={s.logoInitials} size="sm" className={styles.face} />
+                  ))}
+                </span>
+              )}
+              <span className={styles.count}>
+                <strong className="tnum">{startups.length}</strong> startups
+              </span>
+            </div>
           )
         }
       >
         {description}
       </PageHeader>
 
-      <div className={`wrap ${styles.controls}`}>
-        <div className={styles.searchWrap}>
-          <Search size={16} className={styles.searchIcon} aria-hidden="true" />
-          <input
-            className={styles.search}
-            type="search"
-            placeholder="Search by name or what it does…"
-            value={query}
-            onChange={e => setQuery(e.target.value)}
-            aria-label="Search startups"
-          />
-        </div>
+      <div className={`wrap ${styles.body}`}>
+        <div className={styles.controls}>
+          <label className={styles.search}>
+            <Search size={16} aria-hidden="true" />
+            <input
+              type="search"
+              placeholder="Search by name or what it does"
+              value={query}
+              onChange={e => refilter(() => setQuery(e.target.value))}
+              aria-label="Search startups"
+            />
+          </label>
 
-        <div className={styles.sortWrap}>
           <label htmlFor={regionSelectId} className="sr-only">
             Filter by region
           </label>
           <select
             id={regionSelectId}
-            className={styles.sortSelect}
+            className={styles.select}
             value={region}
-            onChange={e => setRegion(e.target.value)}
+            onChange={e => refilter(() => setRegion(e.target.value))}
           >
             <option value="all">All regions</option>
             {regions.map(r => (
@@ -125,17 +161,15 @@ export default function StartupDirectory({
               </option>
             ))}
           </select>
-        </div>
 
-        <div className={styles.sortWrap}>
           <label htmlFor={sortSelectId} className="sr-only">
             Sort by
           </label>
           <select
             id={sortSelectId}
-            className={styles.sortSelect}
+            className={styles.select}
             value={sort}
-            onChange={e => setSort(e.target.value as SortKey)}
+            onChange={e => refilter(() => setSort(e.target.value as SortKey))}
           >
             {SORTS.map(s => (
               <option key={s.key} value={s.key}>
@@ -145,32 +179,20 @@ export default function StartupDirectory({
           </select>
         </div>
 
-        <div className={styles.chipScroller}>
-          <div className={styles.chips} role="group" aria-label="Filter by category">
+        <div className={styles.chips} role="group" aria-label="Filter by category">
+          {['all', ...categories].map(c => (
             <button
-              className={styles.chip}
-              data-active={category === 'all' || undefined}
-              aria-pressed={category === 'all'}
-              onClick={() => setCategory('all')}
+              key={c}
+              type="button"
+              className={clsx(styles.chip, category === c && styles.chipOn)}
+              aria-pressed={category === c}
+              onClick={() => refilter(() => setCategory(category === c && c !== 'all' ? 'all' : c))}
             >
-              All
+              {c === 'all' ? 'All categories' : c}
             </button>
-            {categories.map(c => (
-              <button
-                key={c}
-                className={styles.chip}
-                data-active={category === c || undefined}
-                aria-pressed={category === c}
-                onClick={() => setCategory(category === c ? 'all' : c)}
-              >
-                {c}
-              </button>
-            ))}
-          </div>
+          ))}
         </div>
-      </div>
 
-      <div className={`wrap ${styles.body}`}>
         {error ? (
           <ErrorState message={error} />
         ) : loading ? (
@@ -181,18 +203,21 @@ export default function StartupDirectory({
           </div>
         ) : visible.length === 0 ? (
           <EmptyState title="Nothing matches that">
-            Try a different search or category, or <Link href="/submit">post a startup</Link>.
+            Try a different search or category, or <Link href="/submit">submit a startup</Link>.
           </EmptyState>
         ) : (
           <>
-            <p className={styles.meta} aria-live="polite">
-              {visible.length} startup{visible.length === 1 ? '' : 's'}
+            <p className={styles.meta} ref={topRef} aria-live="polite">
+              {pages > 1
+                ? `${from + 1}–${from + onPage.length} of ${visible.length} startups`
+                : `${visible.length} startup${visible.length === 1 ? '' : 's'}`}
             </p>
             <div className={styles.grid}>
-              {visible.map(s => (
+              {onPage.map(s => (
                 <Card key={s.id} startup={s} />
               ))}
             </div>
+            <Pager current={current} total={pages} onChange={goTo} />
           </>
         )}
       </div>
@@ -211,31 +236,36 @@ function Card({ startup }: { startup: Startup }) {
               {startup.name}
             </Link>
           </h2>
-          <p className={styles.cardTagline}>{startup.tagline}</p>
+          <p className={styles.cardMeta}>
+            <span className={styles.cardCategory}>{startup.category}</span>
+            <span className={styles.place}>
+              <MapPin size={12} aria-hidden="true" />
+              {startup.region}
+            </span>
+          </p>
         </div>
       </div>
 
-      <div className={styles.cardMeta}>
-        <Badge variant="category">{startup.category}</Badge>
-        <Badge variant="region">{startup.region}</Badge>
-      </div>
+      <p className={styles.cardTagline}>{startup.tagline}</p>
 
       <dl className={styles.stats}>
         <div className={styles.stat}>
-          <dt><Heart size={12} aria-hidden="true" /><span className="sr-only">Likes</span></dt>
+          <dt><Heart size={13} aria-hidden="true" /><span className="sr-only">Likes</span></dt>
           <dd className="tnum">{startup.likeCount}</dd>
         </div>
         <div className={styles.stat}>
-          <dt><MessageCircle size={12} aria-hidden="true" /><span className="sr-only">Comments</span></dt>
+          <dt><MessageCircle size={13} aria-hidden="true" /><span className="sr-only">Comments</span></dt>
           <dd className="tnum">{startup.commentCount}</dd>
         </div>
         <div className={styles.stat}>
-          <dt><Star size={12} aria-hidden="true" /><span className="sr-only">Reviews</span></dt>
+          <dt><Star size={13} aria-hidden="true" /><span className="sr-only">Reviews</span></dt>
           <dd className="tnum">{startup.reviewCount}</dd>
         </div>
-        <span className={styles.posts}>
-          {startup.postCount} update{startup.postCount === 1 ? '' : 's'}
-        </span>
+        {startup.postCount > 0 && (
+          <span className={styles.posts}>
+            {startup.postCount} update{startup.postCount === 1 ? '' : 's'}
+          </span>
+        )}
       </dl>
     </article>
   );

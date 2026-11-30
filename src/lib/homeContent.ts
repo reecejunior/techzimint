@@ -177,12 +177,10 @@ function item(id: string, kind: HomeKind, title: string, extra: Partial<HomeItem
 export function starterItems(): HomeItem[] {
   return [
     /* Videos: founder conversations and startup visits */
+    item('v10', 'video', 'Dr Mureyi on building MIS, regulations and battles with the court', { url: 'https://www.youtube.com/watch?v=G6q0N7pPIpM', source: 'Techzim', topic: 'Founder interview' }),
     item('v9', 'video', 'Brian Chiware, founder of BuyMeSadza', { url: 'https://www.youtube.com/shorts/mvF42wSGiXg', source: 'Techzim', topic: 'Founder interview' }),
-    item('v1', 'video', 'Victor Chaitezvi: Fireside chat on entrepreneurship & investment in the African tech ecosystem', { url: 'https://www.youtube.com/watch?v=4ok1e8aGqtI', source: 'Techzim', topic: 'Fireside chat', stage: 'funding' }),
-    item('v3', 'video', 'Garth Drummond fireside chat: Running a successful online business in Zim', { url: 'https://www.youtube.com/watch?v=ybTcWs902Zk', source: 'Techzim', topic: 'Fireside chat', stage: 'customers' }),
     item('v8', 'video', 'Inside Eight2Five Hub: What Do Startups Really Get Here?', { url: 'https://www.youtube.com/watch?v=U0NIfspCzEI', source: 'Techzim', topic: 'Startup hub' }),
     item('v7', 'video', 'Online Doctors Africa launches: Healthcare on credit and a digital doctor directory in Zim', { url: 'https://www.youtube.com/shorts/t1lCkJPMoSg', source: 'Techzim', topic: 'Startup launch' }),
-    item('v2', 'video', 'MINT: Building Zimbabwe’s Startup Ecosystem: From Ideas To Investment', { url: 'https://www.youtube.com/watch?v=yU4RBWkEvEo', source: 'ZTNPRIME', topic: 'Panel' }),
 
     /* Opportunities */
     item('o1', 'opportunity', 'Hello Tomorrow Global Challenge', { type: 'Competition', organiser: 'Hello Tomorrow', value: '€200,000 investment for the winner', forWho: 'Deep-tech startups anywhere, teams of two or more', date: '2026-11-30', url: 'https://apply.hello-tomorrow.org/' }),
